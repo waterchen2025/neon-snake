@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A cyberpunk-themed Snake game with user login, score tracking, and leaderboard.">
+  <title>🐍 Neon Snake — 霓虹贪吃蛇</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ==================== LOGIN / REGISTER PAGE ==================== -->
+  <div id="auth-page" class="page">
+    <div class="auth-container">
+      <div class="logo-section">
+        <h1 class="logo-title">NEON<span class="logo-accent">SNAKE</span></h1>
+        <p class="logo-subtitle">霓虹贪吃蛇</p>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form active">
+        <h2 class="form-title">登 录</h2>
+        <div class="input-group">
+          <label for="login-username">用户名</label>
+          <input type="text" id="login-username" placeholder="输入用户名" autocomplete="username" required>
+        </div>
+        <div class="input-group">
+          <label for="login-password">密码</label>
+          <input type="password" id="login-password" placeholder="输入密码" autocomplete="current-password" required>
+        </div>
+        <button type="submit" id="login-btn" class="btn btn-primary">登 录</button>
+        <p class="form-switch">还没有账号？<a href="#" id="show-register">立即注册</a></p>
+        <p id="login-error" class="form-error"></p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form">
+        <h2 class="form-title">注 册</h2>
+        <div class="input-group">
+          <label for="register-username">用户名</label>
+          <input type="text" id="register-username" placeholder="设置用户名（3-16位）" autocomplete="username" required minlength="3" maxlength="16">
+        </div>
+        <div class="input-group">
+          <label for="register-password">密码</label>
+          <input type="password" id="register-password" placeholder="设置密码（6位以上）" autocomplete="new-password" required minlength="6">
+        </div>
+        <div class="input-group">
+          <label for="register-confirm">确认密码</label>
+          <input type="password" id="register-confirm" placeholder="再次输入密码" autocomplete="new-password" required minlength="6">
+        </div>
+        <button type="submit" id="register-btn" class="btn btn-primary">注 册</button>
+        <p class="form-switch">已有账号？<a href="#" id="show-login">返回登录</a></p>
+        <p id="register-error" class="form-error"></p>
+        <p id="register-success" class="form-success"></p>
+      </form>
+    </div>
+
+    <!-- Animated background particles -->
+    <canvas id="bg-particles"></canvas>
+  </div>
+
+  <!-- ==================== GAME PAGE ==================== -->
+  <div id="game-page" class="page hidden">
+    <!-- Top bar -->
+    <header class="top-bar">
+      <h1 class="top-logo">NEON<span class="logo-accent">SNAKE</span></h1>
+      <div class="user-info">
+        <span class="user-greeting">欢迎, <strong id="display-username"></strong></span>
+        <button id="logout-btn" class="btn btn-outline btn-sm">登出</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Left panel: game -->
+      <section class="game-section">
+        <div class="game-hud">
+          <div class="hud-item">
+            <span class="hud-label">分数</span>
+            <span class="hud-value" id="current-score">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">最高分</span>
+            <span class="hud-value" id="best-score">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">速度</span>
+            <span class="hud-value" id="current-speed">1</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="game-canvas" width="400" height="400"></canvas>
+          <!-- Game overlay for start / pause / game over -->
+          <div id="game-overlay" class="game-overlay">
+            <div class="overlay-content" id="overlay-content">
+              <h2 id="overlay-title">准备开始</h2>
+              <p id="overlay-message">按 <kbd>Space</kbd> 或点击开始</p>
+              <button id="overlay-btn" class="btn btn-primary btn-glow">开始游戏</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="game-controls-hint">
+          <span>🎮 方向键 / WASD 移动</span>
+          <span>⏸ 空格键 暂停</span>
+        </div>
+      </section>
+
+      <!-- Right panel: sidebar -->
+      <aside class="sidebar">
+        <!-- Score history -->
+        <div class="panel glass-panel">
+          <h3 class="panel-title">📊 我的记录</h3>
+          <div id="score-history" class="score-list">
+            <p class="empty-hint">暂无游戏记录</p>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="panel glass-panel">
+          <h3 class="panel-title">🏆 排行榜</h3>
+          <div id="leaderboard" class="score-list">
+            <p class="empty-hint">暂无排行数据</p>
+          </div>
+        </div>
+
+        <!-- Login history -->
+        <div class="panel glass-panel">
+          <h3 class="panel-title">🕐 登录记录</h3>
+          <div id="login-history" class="score-list">
+            <p class="empty-hint">暂无登录记录</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/scoreboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
